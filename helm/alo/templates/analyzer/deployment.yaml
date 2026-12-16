@@ -6,6 +6,7 @@ metadata:
   labels:
     {{- include "alo.labels" . | nindent 4 }}
     {{- include "alo.selectorLabels" (dict "ctx" . "component" "analyzer") | nindent 4 }}
+  {{- include "alo.resourceAnnotations" (dict "ctx" .) | nindent 2 }}
 spec:
   replicas: {{ .Values.analyzer.replicas }}
   selector:
@@ -16,10 +17,7 @@ spec:
       labels:
         {{- include "alo.labels" . | nindent 8 }}
         {{- include "alo.selectorLabels" (dict "ctx" . "component" "analyzer") | nindent 8 }}
-      {{- with .Values.analyzer.podAnnotations }}
-      annotations:
-        {{- toYaml . | nindent 8 }}
-      {{- end }}
+      {{- include "alo.resourceAnnotations" (dict "ctx" . "base" .Values.analyzer.podAnnotations) | nindent 6 }}
     spec:
       serviceAccountName: {{ include "alo.serviceAccountName" . }}
       {{- with .Values.imagePullSecrets }}

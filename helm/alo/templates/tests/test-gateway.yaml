@@ -4,8 +4,7 @@ metadata:
   name: {{ include "alo.fullname" . }}-test-gateway
   labels:
     {{- include "alo.labels" . | nindent 4 }}
-  annotations:
-    "helm.sh/hook": test
+  {{- include "alo.resourceAnnotations" (dict "ctx" . "base" (dict "helm.sh/hook" "test")) | nindent 2 }}
 spec:
   restartPolicy: Never
   {{- with .Values.imagePullSecrets }}

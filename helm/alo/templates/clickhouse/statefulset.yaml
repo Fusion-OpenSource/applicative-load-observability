@@ -6,6 +6,7 @@ metadata:
   labels:
     {{- include "alo.labels" . | nindent 4 }}
     {{- include "alo.selectorLabels" (dict "ctx" . "component" "clickhouse") | nindent 4 }}
+  {{- include "alo.resourceAnnotations" (dict "ctx" .) | nindent 2 }}
 spec:
   serviceName: {{ include "alo.fullname" . }}-clickhouse
   replicas: {{ .Values.clickhouse.replicas }}
@@ -17,10 +18,7 @@ spec:
       labels:
         {{- include "alo.labels" . | nindent 8 }}
         {{- include "alo.selectorLabels" (dict "ctx" . "component" "clickhouse") | nindent 8 }}
-      {{- with .Values.clickhouse.podAnnotations }}
-      annotations:
-        {{- toYaml . | nindent 8 }}
-      {{- end }}
+      {{- include "alo.resourceAnnotations" (dict "ctx" . "base" .Values.clickhouse.podAnnotations) | nindent 6 }}
     spec:
       serviceAccountName: {{ include "alo.serviceAccountName" . }}
       {{- with .Values.imagePullSecrets }}
@@ -146,6 +144,9 @@ spec:
   volumeClaimTemplates:
     - metadata:
         name: data
+        labels:
+          {{- include "alo.labels" . | nindent 10 }}
+        {{- include "alo.resourceAnnotations" (dict "ctx" .) | nindent 8 }}
       spec:
         accessModes: ["ReadWriteOnce"]
         {{- if .Values.clickhouse.persistence.storageClass }}

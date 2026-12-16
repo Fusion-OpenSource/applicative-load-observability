@@ -9,6 +9,7 @@ metadata:
   labels:
     {{- include "alo.labels" . | nindent 4 }}
     {{- include "alo.selectorLabels" (dict "ctx" . "component" "gateway") | nindent 4 }}
+  {{- include "alo.resourceAnnotations" (dict "ctx" .) | nindent 2 }}
 spec:
   replicas: {{ .Values.gateway.replicas }}
   strategy:
@@ -24,10 +25,7 @@ spec:
       labels:
         {{- include "alo.labels" . | nindent 8 }}
         {{- include "alo.selectorLabels" (dict "ctx" . "component" "gateway") | nindent 8 }}
-      {{- with .Values.gateway.podAnnotations }}
-      annotations:
-        {{- toYaml . | nindent 8 }}
-      {{- end }}
+      {{- include "alo.resourceAnnotations" (dict "ctx" . "base" .Values.gateway.podAnnotations) | nindent 6 }}
     spec:
       terminationGracePeriodSeconds: 30
       serviceAccountName: {{ include "alo.serviceAccountName" . }}

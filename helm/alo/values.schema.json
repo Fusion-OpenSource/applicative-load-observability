@@ -1,40 +1,93 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object",
-  "additionalProperties": false,
+  "additionalProperties": true,
   "properties": {
+    "commonLabels": {
+      "$ref": "#/$defs/annotations"
+    },
+    "commonAnnotations": {
+      "$ref": "#/$defs/annotations"
+    },
+    "resourceMetadata": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/resourceMetadata"
+      }
+    },
     "global": {
       "type": "object",
-      "additionalProperties": false,
+      "additionalProperties": true,
       "properties": {
-        "clusterName": { "type": "string" },
-        "observabilityIndex": { "type": "string", "minLength": 1 }
+        "clusterName": {
+          "type": "string"
+        },
+        "observabilityIndex": {
+          "type": "string",
+          "minLength": 1
+        }
       },
-      "required": ["clusterName"]
+      "required": [
+        "clusterName"
+      ]
     },
     "tableSettings": {
       "type": "object",
       "additionalProperties": false,
       "description": "ClickHouse retention + partitioning passed to ch-setup.",
       "properties": {
-        "rawRetentionDays": { "type": "integer", "minimum": 1 },
-        "summaryRetentionDays": { "type": "integer", "minimum": 1 },
-        "rawPartitionBy": { "type": "string" },
-        "summaryPartitionBy": { "type": "string" },
-        "rawTtlClause": { "type": "string", "description": "Full TTL clause override for alo_raw + alo_dead_letter. Empty = use rawRetentionDays." },
-        "summaryTtlClause": { "type": "string", "description": "Full TTL clause override for alo_summary. Empty = use summaryRetentionDays." },
+        "rawRetentionDays": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "summaryRetentionDays": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "rawPartitionBy": {
+          "type": "string"
+        },
+        "summaryPartitionBy": {
+          "type": "string"
+        },
+        "rawTtlClause": {
+          "type": "string",
+          "description": "Full TTL clause override for alo_raw + alo_dead_letter. Empty = use rawRetentionDays."
+        },
+        "summaryTtlClause": {
+          "type": "string",
+          "description": "Full TTL clause override for alo_summary. Empty = use summaryRetentionDays."
+        },
         "rawExtraSettings": {
           "type": "object",
           "description": "Extra SETTINGS for alo_raw (storage_policy, merge_with_ttl_timeout, etc.).",
-          "additionalProperties": { "type": ["string", "number", "boolean"] }
+          "additionalProperties": {
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
+          }
         },
         "summaryExtraSettings": {
           "type": "object",
           "description": "Extra SETTINGS for alo_summary.",
-          "additionalProperties": { "type": ["string", "number", "boolean"] }
+          "additionalProperties": {
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
+          }
         },
-        "shardingKey": { "type": "string", "description": "Sharding key for the Distributed engine in cluster mode." },
-        "summaryExcludeUnknownOperation": { "type": "boolean", "description": "Drop request_operation='unknown' rows from alo_summary_mv. Default false (include them)." }
+        "shardingKey": {
+          "type": "string",
+          "description": "Sharding key for the Distributed engine in cluster mode."
+        },
+        "summaryExcludeUnknownOperation": {
+          "type": "boolean",
+          "description": "Drop request_operation='unknown' rows from alo_summary_mv. Default false (include them)."
+        }
       }
     },
     "clickhouse": {
@@ -42,72 +95,132 @@
       "additionalProperties": false,
       "description": "ClickHouse analytics sink.",
       "properties": {
-        "enabled": { "type": "boolean" },
-        "database": { "type": "string", "minLength": 1 },
+        "enabled": {
+          "type": "boolean"
+        },
+        "database": {
+          "type": "string",
+          "minLength": 1
+        },
         "external": {
           "type": "object",
           "additionalProperties": false,
           "properties": {
-            "enabled": { "type": "boolean" },
-            "url": { "type": "string" },
-            "host": { "type": "string" },
+            "enabled": {
+              "type": "boolean"
+            },
+            "url": {
+              "type": "string"
+            },
+            "host": {
+              "type": "string"
+            },
             "auth": {
               "type": "object",
               "additionalProperties": false,
               "properties": {
-                "enabled": { "type": "boolean" },
-                "username": { "type": "string" },
-                "password": { "type": "string" },
-                "existingSecret": { "type": "string" }
+                "enabled": {
+                  "type": "boolean"
+                },
+                "username": {
+                  "type": "string"
+                },
+                "password": {
+                  "type": "string"
+                },
+                "existingSecret": {
+                  "type": "string"
+                }
               }
             },
             "tls": {
               "type": "object",
               "additionalProperties": false,
               "properties": {
-                "caCert": { "type": "string" },
-                "caCertSecret": { "type": "string" },
-                "create": { "type": "boolean" },
-                "insecureSkipVerify": { "type": "boolean" }
+                "caCert": {
+                  "type": "string"
+                },
+                "caCertSecret": {
+                  "type": "string"
+                },
+                "create": {
+                  "type": "boolean"
+                },
+                "insecureSkipVerify": {
+                  "type": "boolean"
+                }
               }
             }
           }
         },
-        "image": { "$ref": "#/$defs/image" },
-        "replicas": { "type": "integer", "minimum": 1 },
-        "resources": { "$ref": "#/$defs/resources" },
+        "image": {
+          "$ref": "#/$defs/image"
+        },
+        "replicas": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "resources": {
+          "$ref": "#/$defs/resources"
+        },
         "persistence": {
           "type": "object",
           "additionalProperties": false,
           "properties": {
-            "enabled": { "type": "boolean" },
-            "size": { "type": "string" },
-            "storageClass": { "type": "string" }
+            "enabled": {
+              "type": "boolean"
+            },
+            "size": {
+              "type": "string"
+            },
+            "storageClass": {
+              "type": "string"
+            }
           }
         },
         "service": {
           "type": "object",
           "additionalProperties": false,
           "properties": {
-            "httpPort": { "type": "integer", "minimum": 1, "maximum": 65535 },
-            "nativePort": { "type": "integer", "minimum": 1, "maximum": 65535 }
+            "httpPort": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 65535
+            },
+            "nativePort": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 65535
+            }
           }
         },
         "auth": {
           "type": "object",
           "additionalProperties": false,
           "properties": {
-            "enabled": { "type": "boolean" },
-            "username": { "type": "string" },
-            "password": { "type": "string" }
+            "enabled": {
+              "type": "boolean"
+            },
+            "username": {
+              "type": "string"
+            },
+            "password": {
+              "type": "string"
+            }
           }
         },
         "exporter": {
           "type": "object",
           "additionalProperties": false,
           "properties": {
-            "enabled": { "type": "boolean" },
-            "port": { "type": "integer", "minimum": 1, "maximum": 65535 }
+            "enabled": {
+              "type": "boolean"
+            },
+            "port": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 65535
+            }
           }
         },
         "cluster": {
@@ -115,16 +228,31 @@
           "additionalProperties": false,
           "description": "Distributed-table mode toggle. When enabled, every table becomes a Replicated*MergeTree local + Distributed front pair.",
           "properties": {
-            "enabled": { "type": "boolean" },
-            "name": { "type": "string", "minLength": 1 },
-            "shards": { "type": "integer", "minimum": 1 },
-            "replicas": { "type": "integer", "minimum": 1 },
-            "shardingKey": { "type": "string" },
+            "enabled": {
+              "type": "boolean"
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "shards": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "replicas": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "shardingKey": {
+              "type": "string"
+            },
             "keeper": {
               "type": "object",
               "additionalProperties": false,
               "properties": {
-                "external": { "type": "string" }
+                "external": {
+                  "type": "string"
+                }
               }
             }
           }
@@ -133,19 +261,41 @@
           "type": "object",
           "additionalProperties": false,
           "properties": {
-            "enabled": { "type": "boolean" },
-            "image": { "$ref": "#/$defs/image" },
-            "database": { "type": "boolean" },
-            "rawTable": { "type": "boolean" },
-            "deadLetterTable": { "type": "boolean" },
-            "summaryTable": { "type": "boolean" },
-            "materializedView": { "type": "boolean" }
+            "enabled": {
+              "type": "boolean"
+            },
+            "image": {
+              "$ref": "#/$defs/image"
+            },
+            "database": {
+              "type": "boolean"
+            },
+            "rawTable": {
+              "type": "boolean"
+            },
+            "deadLetterTable": {
+              "type": "boolean"
+            },
+            "summaryTable": {
+              "type": "boolean"
+            },
+            "materializedView": {
+              "type": "boolean"
+            }
           }
         },
-        "nodeSelector": { "$ref": "#/$defs/nodeSelector" },
-        "tolerations":  { "$ref": "#/$defs/tolerations" },
-        "affinity":     { "$ref": "#/$defs/affinity" },
-        "podAnnotations": { "$ref": "#/$defs/annotations" }
+        "nodeSelector": {
+          "$ref": "#/$defs/nodeSelector"
+        },
+        "tolerations": {
+          "$ref": "#/$defs/tolerations"
+        },
+        "affinity": {
+          "$ref": "#/$defs/affinity"
+        },
+        "podAnnotations": {
+          "$ref": "#/$defs/annotations"
+        }
       }
     },
     "kafka": {
@@ -153,30 +303,74 @@
       "additionalProperties": false,
       "description": "External Kafka transport for gateway events, analyzer results, and ClickHouse ingestion.",
       "properties": {
-        "brokers": { "type": "string", "minLength": 1 },
-        "eventsTopic": { "type": "string", "minLength": 1 },
-        "resultsTopic": { "type": "string", "minLength": 1 },
-        "groupId": { "type": "string", "minLength": 1 },
-        "clickhouseGroupId": { "type": "string", "minLength": 1 },
-        "securityProtocol": { "type": "string", "enum": ["PLAINTEXT", "SSL", "SASL_PLAINTEXT", "SASL_SSL"] },
-        "saslMechanism": { "type": "string", "enum": ["PLAIN", "SCRAM-SHA-256", "SCRAM-SHA-512"] },
+        "brokers": {
+          "type": "string",
+          "minLength": 1
+        },
+        "eventsTopic": {
+          "type": "string",
+          "minLength": 1
+        },
+        "resultsTopic": {
+          "type": "string",
+          "minLength": 1
+        },
+        "groupId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "clickhouseGroupId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "securityProtocol": {
+          "type": "string",
+          "enum": [
+            "PLAINTEXT",
+            "SSL",
+            "SASL_PLAINTEXT",
+            "SASL_SSL"
+          ]
+        },
+        "saslMechanism": {
+          "type": "string",
+          "enum": [
+            "PLAIN",
+            "SCRAM-SHA-256",
+            "SCRAM-SHA-512"
+          ]
+        },
         "auth": {
           "type": "object",
           "additionalProperties": false,
           "properties": {
-            "enabled": { "type": "boolean" },
-            "username": { "type": "string" },
-            "password": { "type": "string" },
-            "existingSecret": { "type": "string" }
+            "enabled": {
+              "type": "boolean"
+            },
+            "username": {
+              "type": "string"
+            },
+            "password": {
+              "type": "string"
+            },
+            "existingSecret": {
+              "type": "string"
+            }
           }
         },
         "tls": {
           "type": "object",
           "additionalProperties": false,
           "properties": {
-            "caCert": { "type": "string" },
-            "caCertSecret": { "type": "string" },
-            "verify": { "type": "boolean" }
+            "caCert": {
+              "type": "string"
+            },
+            "caCertSecret": {
+              "type": "string"
+            },
+            "verify": {
+              "type": "boolean"
+            }
           }
         }
       }
@@ -185,43 +379,84 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "enabled":  { "type": "boolean" },
-        "image":    { "$ref": "#/$defs/image" },
-        "replicas": { "type": "integer", "minimum": 1 },
-        "port":     { "type": "integer", "minimum": 1, "maximum": 65535 },
+        "enabled": {
+          "type": "boolean"
+        },
+        "image": {
+          "$ref": "#/$defs/image"
+        },
+        "replicas": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "port": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 65535
+        },
         "dynamicBaselines": {
           "type": "object",
           "additionalProperties": false,
           "properties": {
-            "cacheTTL":    { "type": "string" },
-            "queryWindow": { "type": "string" }
+            "cacheTTL": {
+              "type": "string"
+            },
+            "queryWindow": {
+              "type": "string"
+            }
           }
         },
         "stressBaselines": {
           "type": "object",
           "additionalProperties": false,
           "properties": {
-            "tookMs":       { "type": "string" },
-            "hits":         { "type": "string" },
-            "shardsTotal":  { "type": "string" },
-            "docsAffected": { "type": "string" }
+            "tookMs": {
+              "type": "string"
+            },
+            "hits": {
+              "type": "string"
+            },
+            "shardsTotal": {
+              "type": "string"
+            },
+            "docsAffected": {
+              "type": "string"
+            }
           }
         },
-        "resources": { "$ref": "#/$defs/resources" },
-        "nodeSelector": { "$ref": "#/$defs/nodeSelector" },
-        "tolerations":  { "$ref": "#/$defs/tolerations" },
-        "affinity":     { "$ref": "#/$defs/affinity" },
-        "podAnnotations": { "$ref": "#/$defs/annotations" },
-        "extraEnv": { "type": "array" },
+        "resources": {
+          "$ref": "#/$defs/resources"
+        },
+        "nodeSelector": {
+          "$ref": "#/$defs/nodeSelector"
+        },
+        "tolerations": {
+          "$ref": "#/$defs/tolerations"
+        },
+        "affinity": {
+          "$ref": "#/$defs/affinity"
+        },
+        "podAnnotations": {
+          "$ref": "#/$defs/annotations"
+        },
+        "extraEnv": {
+          "type": "array"
+        },
         "requestBody": {
           "type": "object",
           "additionalProperties": false,
           "description": "Request-body capture tunables (env ALO_REQUEST_BODY_STORE_MAX_BYTES).",
           "properties": {
-            "storeMaxBytes": { "type": "integer", "minimum": 1, "description": "Max bytes of request_body persisted (raw + dead-letter). Default 32768 in code." }
+            "storeMaxBytes": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Max bytes of request_body persisted (raw + dead-letter). Default 32768 in code."
+            }
           }
         },
-        "pdb": { "$ref": "#/$defs/pdb" }
+        "pdb": {
+          "$ref": "#/$defs/pdb"
+        }
       }
     },
     "gateway": {
@@ -233,151 +468,332 @@
       "type": "object",
       "additionalProperties": true,
       "properties": {
-        "enabled": { "type": "boolean" },
+        "enabled": {
+          "type": "boolean"
+        },
         "external": {
           "type": "object",
           "additionalProperties": true,
           "properties": {
-            "enabled": { "type": "boolean" },
-            "url": { "type": "string" },
+            "enabled": {
+              "type": "boolean"
+            },
+            "url": {
+              "type": "string"
+            },
             "auth": {
               "type": "object",
               "additionalProperties": false,
               "properties": {
-                "username": { "type": "string" },
-                "password": { "type": "string" },
-                "existingSecret": { "type": "string" }
+                "username": {
+                  "type": "string"
+                },
+                "password": {
+                  "type": "string"
+                },
+                "existingSecret": {
+                  "type": "string"
+                }
               }
             }
           }
         },
-        "image": { "$ref": "#/$defs/image" },
-        "replicas": { "type": "integer", "minimum": 1 },
-        "adminPassword": { "type": "string" },
-        "adminPasswordExistingSecret": { "type": "string" },
-        "prometheusUrl": { "type": "string" },
-        "resources": { "$ref": "#/$defs/resources" },
+        "image": {
+          "$ref": "#/$defs/image"
+        },
+        "replicas": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "adminPassword": {
+          "type": "string"
+        },
+        "adminPasswordExistingSecret": {
+          "type": "string"
+        },
+        "prometheusUrl": {
+          "type": "string"
+        },
+        "resources": {
+          "$ref": "#/$defs/resources"
+        },
         "service": {
           "type": "object",
           "additionalProperties": false,
           "properties": {
-            "type": { "type": "string" },
-            "port": { "type": "integer", "minimum": 1, "maximum": 65535 }
+            "type": {
+              "type": "string"
+            },
+            "port": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 65535
+            }
           }
         },
         "setup": {
           "type": "object",
           "additionalProperties": false,
           "properties": {
-            "enabled": { "type": "boolean" },
-            "image": { "$ref": "#/$defs/image" },
-            "datasource": { "type": "boolean", "description": "Create/update the ClickHouse datasource via the Grafana API." },
+            "enabled": {
+              "type": "boolean"
+            },
+            "image": {
+              "$ref": "#/$defs/image"
+            },
+            "datasource": {
+              "type": "boolean",
+              "description": "Create/update the ClickHouse datasource via the Grafana API."
+            },
             "connection": {
               "type": "object",
               "additionalProperties": false,
               "description": "Grafana ClickHouse datasource connection. Applies whether ClickHouse is internal or external.",
               "properties": {
-                "protocol": { "type": "string", "enum": ["native", "http"], "description": "Default native (port 9000). Use http for deployments that only expose the HTTP port." },
-                "port": { "type": ["integer", "string"], "description": "Port override. Empty = derive from protocol (service.nativePort / service.httpPort)." },
-                "path": { "type": "string", "description": "Optional HTTP path prefix (e.g. behind an ingress). Ignored for native." },
-                "secure": { "type": ["boolean", "string"], "description": "Empty string = sniff TLS from clickhouse url's scheme; set true/false to force." }
+                "protocol": {
+                  "type": "string",
+                  "enum": [
+                    "native",
+                    "http"
+                  ],
+                  "description": "Default native (port 9000). Use http for deployments that only expose the HTTP port."
+                },
+                "port": {
+                  "type": [
+                    "integer",
+                    "string"
+                  ],
+                  "description": "Port override. Empty = derive from protocol (service.nativePort / service.httpPort)."
+                },
+                "path": {
+                  "type": "string",
+                  "description": "Optional HTTP path prefix (e.g. behind an ingress). Ignored for native."
+                },
+                "secure": {
+                  "type": [
+                    "boolean",
+                    "string"
+                  ],
+                  "description": "Empty string = sniff TLS from clickhouse url's scheme; set true/false to force."
+                }
               }
             },
-            "dashboards": { "type": "boolean", "description": "Import/update dashboards via the Grafana API." },
-            "variableOptionLimit": { "type": "integer", "minimum": 1, "description": "Max number of distinct option values returned per dashboard variable. Default 1000." }
+            "dashboards": {
+              "type": "boolean",
+              "description": "Import/update dashboards via the Grafana API."
+            },
+            "variableOptionLimit": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Max number of distinct option values returned per dashboard variable. Default 1000."
+            }
           }
         },
-        "nodeSelector": { "$ref": "#/$defs/nodeSelector" },
-        "tolerations": { "$ref": "#/$defs/tolerations" },
-        "affinity": { "$ref": "#/$defs/affinity" },
-        "podAnnotations": { "$ref": "#/$defs/annotations" }
+        "nodeSelector": {
+          "$ref": "#/$defs/nodeSelector"
+        },
+        "tolerations": {
+          "$ref": "#/$defs/tolerations"
+        },
+        "affinity": {
+          "$ref": "#/$defs/affinity"
+        },
+        "podAnnotations": {
+          "$ref": "#/$defs/annotations"
+        }
       }
     },
-    "ingress": { "type": "object", "additionalProperties": true },
-    "route":   { "type": "object", "additionalProperties": true },
+    "ingress": {
+      "type": "object",
+      "additionalProperties": true
+    },
+    "route": {
+      "type": "object",
+      "additionalProperties": true
+    },
     "serviceAccount": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "create": { "type": "boolean" },
-        "name":   { "type": "string" },
-        "annotations": { "$ref": "#/$defs/annotations" }
+        "create": {
+          "type": "boolean"
+        },
+        "name": {
+          "type": "string"
+        },
+        "annotations": {
+          "$ref": "#/$defs/annotations"
+        }
       }
     },
-    "podSecurityContext": { "type": "object", "additionalProperties": true },
-    "securityContext":    { "type": "object", "additionalProperties": true },
+    "podSecurityContext": {
+      "type": "object",
+      "additionalProperties": true
+    },
+    "securityContext": {
+      "type": "object",
+      "additionalProperties": true
+    },
     "testImage": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "repository": { "type": "string" },
-        "tag":        { "type": "string" }
+        "repository": {
+          "type": "string"
+        },
+        "tag": {
+          "type": "string"
+        }
       }
     },
     "serviceMonitors": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "enabled":  { "type": "boolean" },
-        "labels":   { "$ref": "#/$defs/annotations" },
-        "interval": { "type": "string" },
-        "clusterLabel": { "type": "string" }
+        "enabled": {
+          "type": "boolean"
+        },
+        "labels": {
+          "$ref": "#/$defs/annotations"
+        },
+        "interval": {
+          "type": "string"
+        },
+        "clusterLabel": {
+          "type": "string"
+        }
       }
     },
     "imagePullSecrets": {
       "type": "array",
-      "items": { "type": "string" }
+      "items": {
+        "type": "string"
+      }
     },
-    "nameOverride":     { "type": "string" },
-    "fullnameOverride": { "type": "string" }
+    "nameOverride": {
+      "type": "string"
+    },
+    "fullnameOverride": {
+      "type": "string"
+    }
   },
   "$defs": {
     "image": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "repository": { "type": "string" },
-        "tag":        { "type": "string" },
-        "pullPolicy": { "type": "string", "enum": ["Always", "IfNotPresent", "Never"] }
+        "repository": {
+          "type": "string"
+        },
+        "tag": {
+          "type": "string"
+        },
+        "pullPolicy": {
+          "type": "string",
+          "enum": [
+            "Always",
+            "IfNotPresent",
+            "Never"
+          ]
+        }
       }
     },
     "resources": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "requests": { "type": "object", "additionalProperties": true },
-        "limits":   { "type": "object", "additionalProperties": true }
+        "requests": {
+          "type": "object",
+          "additionalProperties": true
+        },
+        "limits": {
+          "type": "object",
+          "additionalProperties": true
+        }
       }
     },
     "exporter": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "enabled":   { "type": "boolean" },
-        "image":     { "$ref": "#/$defs/image" },
-        "port":      { "type": "integer", "minimum": 1, "maximum": 65535 },
-        "resources": { "$ref": "#/$defs/resources" }
+        "enabled": {
+          "type": "boolean"
+        },
+        "image": {
+          "$ref": "#/$defs/image"
+        },
+        "port": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 65535
+        },
+        "resources": {
+          "$ref": "#/$defs/resources"
+        }
       }
     },
     "external": {
       "type": "object",
       "additionalProperties": true,
       "properties": {
-        "enabled": { "type": "boolean" },
-        "url":     { "type": "string" }
+        "enabled": {
+          "type": "boolean"
+        },
+        "url": {
+          "type": "string"
+        }
       }
     },
-    "annotations":  { "type": "object", "additionalProperties": { "type": "string" } },
-    "nodeSelector": { "type": "object", "additionalProperties": { "type": "string" } },
-    "tolerations":  { "type": "array" },
-    "affinity":     { "type": "object", "additionalProperties": true },
+    "annotations": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "resourceMetadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "labels": {
+          "$ref": "#/$defs/annotations"
+        },
+        "annotations": {
+          "$ref": "#/$defs/annotations"
+        }
+      }
+    },
+    "nodeSelector": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "tolerations": {
+      "type": "array"
+    },
+    "affinity": {
+      "type": "object",
+      "additionalProperties": true
+    },
     "pdb": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "enabled":        { "type": "boolean" },
-        "minAvailable":   { "type": ["integer", "string"] },
-        "maxUnavailable": { "type": ["integer", "string"] }
+        "enabled": {
+          "type": "boolean"
+        },
+        "minAvailable": {
+          "type": [
+            "integer",
+            "string"
+          ]
+        },
+        "maxUnavailable": {
+          "type": [
+            "integer",
+            "string"
+          ]
+        }
       }
     }
   }

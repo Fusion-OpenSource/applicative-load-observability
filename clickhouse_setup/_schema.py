@@ -153,6 +153,13 @@ _SUMMARY_DIMENSIONS: list[tuple[str, str]] = [
     ("cluster_name", "LowCardinality(String)"),
 ]
 
+_SUMMARY_ORDER_BY = (
+    "time_bucket",
+    "cluster_name",
+    "request_operation",
+    "request_target",
+)
+
 # (column_name, agg_function, input_type) — drives both summary table and MV.
 _SUMMARY_AGGS: list[tuple[str, str, str]] = [
     ("count_state", "count", ""),
@@ -315,7 +322,7 @@ def summary_table_ddl(s: TableSettings) -> str:
     table = _local_suffix(s, "alo_summary")
     engine = _summary_engine(s, table)
     columns = _format_columns(_SUMMARY_DIMENSIONS + _summary_state_columns(s))
-    order_by = ", ".join(name for name, _ in _SUMMARY_DIMENSIONS)
+    order_by = ", ".join(_SUMMARY_ORDER_BY)
     ttl = _ttl_line(s.summary_ttl_clause, s.summary_retention_days, "time_bucket")
     settings = _settings_line({}, s.summary_extra_settings)
     body = (

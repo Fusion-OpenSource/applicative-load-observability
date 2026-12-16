@@ -6,6 +6,7 @@ metadata:
   labels:
     {{- include "alo.labels" . | nindent 4 }}
     {{- include "alo.selectorLabels" (dict "ctx" . "component" "analyzer") | nindent 4 }}
+  {{- include "alo.resourceAnnotations" (dict "ctx" .) | nindent 2 }}
 spec:
   {{- if .Values.analyzer.pdb.minAvailable }}
   minAvailable: {{ .Values.analyzer.pdb.minAvailable }}

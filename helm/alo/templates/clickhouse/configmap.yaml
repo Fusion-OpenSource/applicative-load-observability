@@ -5,6 +5,7 @@ metadata:
   name: {{ include "alo.fullname" . }}-clickhouse-config
   labels:
     {{- include "alo.labels" . | nindent 4 }}
+  {{- include "alo.resourceAnnotations" (dict "ctx" .) | nindent 2 }}
 data:
   00-listen.xml: |
     <clickhouse>
