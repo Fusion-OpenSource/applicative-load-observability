@@ -160,6 +160,9 @@ class TestSummaryAggregates:
         self.summary_ddl = by_label["alo_summary_local"]
         self.mv_ddl = by_label["alo_summary_mv"]
 
+    def test_order_by_uses_requested_summary_dimensions(self):
+        assert "ORDER BY (time_bucket, cluster_name, request_operation, request_target)" in self.summary_ddl
+
     def test_quantile_states_for_es_took_gateway_took_score(self):
         for col in ("pct_es_took_ms_state", "pct_gateway_took_ms_state", "pct_score_state"):
             assert col in self.summary_ddl
