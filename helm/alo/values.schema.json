@@ -3,6 +3,12 @@
   "type": "object",
   "additionalProperties": false,
   "properties": {
+    "commonLabels": { "$ref": "#/$defs/annotations" },
+    "commonAnnotations": { "$ref": "#/$defs/annotations" },
+    "resourceMetadata": {
+      "type": "object",
+      "additionalProperties": { "$ref": "#/$defs/resourceMetadata" }
+    },
     "global": {
       "type": "object",
       "additionalProperties": false,
@@ -368,6 +374,14 @@
       }
     },
     "annotations":  { "type": "object", "additionalProperties": { "type": "string" } },
+    "resourceMetadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "labels": { "$ref": "#/$defs/annotations" },
+        "annotations": { "$ref": "#/$defs/annotations" }
+      }
+    },
     "nodeSelector": { "type": "object", "additionalProperties": { "type": "string" } },
     "tolerations":  { "type": "array" },
     "affinity":     { "type": "object", "additionalProperties": true },

@@ -25,10 +25,44 @@ Fully qualified app name.
 Common labels.
 */}}
 {{- define "alo.labels" -}}
-helm.sh/chart: {{ include "alo.name" . }}-{{ .Chart.Version | replace "+" "_" }}
-app.kubernetes.io/managed-by: {{ .Release.Service }}
-app.kubernetes.io/part-of: alo
-app.kubernetes.io/version: {{ .Chart.AppVersion | quote }}
+{{- $labels := dict
+  "helm.sh/chart" (printf "%s-%s" (include "alo.name" .) (.Chart.Version | replace "+" "_"))
+  "app.kubernetes.io/managed-by" .Release.Service
+  "app.kubernetes.io/part-of" "alo"
+  "app.kubernetes.io/version" .Chart.AppVersion
+-}}
+{{- $templateKey := trimSuffix ".yaml" (trimPrefix (printf "%s/templates/" .Chart.Name) .Template.Name) -}}
+{{- $templateMetadata := index (.Values.resourceMetadata | default dict) $templateKey | default dict -}}
+{{- $customLabels := mergeOverwrite (dict)
+  (.Values.commonLabels | default dict)
+  (ternary (.Values.serviceMonitors.labels | default dict) (dict) (hasSuffix "/servicemonitor" $templateKey))
+  ($templateMetadata.labels | default dict)
+-}}
+{{- range $key, $value := $customLabels -}}
+{{- if not (has $key (list "app.kubernetes.io/name" "app.kubernetes.io/instance" "app.kubernetes.io/component")) -}}
+{{- $_ := set $labels $key $value -}}
+{{- end -}}
+{{- end -}}
+{{- toYaml $labels -}}
+{{- end }}
+
+{{/*
+Shared and per-template annotations, preserving chart-specific annotations.
+The key is the template path relative to templates/, without its extension.
+*/}}
+{{- define "alo.resourceAnnotations" -}}
+{{- $ctx := .ctx -}}
+{{- $templateKey := trimSuffix ".yaml" (trimPrefix (printf "%s/templates/" $ctx.Chart.Name) $ctx.Template.Name) -}}
+{{- $templateMetadata := index ($ctx.Values.resourceMetadata | default dict) $templateKey | default dict -}}
+{{- $annotations := mergeOverwrite (dict)
+  ($ctx.Values.commonAnnotations | default dict)
+  ($templateMetadata.annotations | default dict)
+  (.base | default dict)
+-}}
+{{- if $annotations -}}
+annotations:
+  {{- toYaml $annotations | nindent 2 }}
+{{- end -}}
 {{- end }}
 
 {{/*
@@ -319,9 +353,6 @@ tls:
 {{- end }}
 
 {{- define "alo.routeAnnotations" -}}
-{{- $merged := merge (.local | default dict) (.global | default dict) -}}
-{{- if $merged }}
-annotations:
-  {{- toYaml $merged | nindent 2 }}
-{{- end }}
+{{- $merged := mergeOverwrite (dict) (.global | default dict) (.local | default dict) -}}
+{{- include "alo.resourceAnnotations" (dict "ctx" .ctx "base" $merged) -}}
 {{- end }}

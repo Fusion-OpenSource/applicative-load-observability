@@ -8,6 +8,14 @@ global:
   # ES data stream routing).
   observabilityIndex: alo
 
+# -- Resource metadata ------------------------------------------------------
+# Shared metadata is applied to chart resources and pod templates. Per-template
+# overrides use the template path relative to templates/, without .yaml
+# (for example resourceMetadata.gateway/deployment.annotations).
+commonLabels: {}
+commonAnnotations: {}
+resourceMetadata: {}
+
 # -- Table settings (ClickHouse retention / partitioning) --------------------
 # Passed to the ch-setup job. The DDL builder uses these to issue TTL clauses.
 tableSettings:

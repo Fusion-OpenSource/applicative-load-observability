@@ -47,6 +47,33 @@ Run `./scripts/ci.sh chart` to lint and render the chart. The gateway requires
 credentials. Use SCRAM-SHA-256 unless your brokers require another supported
 mechanism.
 
+## Labels and annotations
+
+Set `commonLabels` and `commonAnnotations` to apply metadata across chart
+resources and pod templates. Override or add metadata for an individual
+template under `resourceMetadata`, using its path relative to `templates/`
+without the `.yaml` extension:
+
+```yaml
+commonLabels:
+  team: platform
+commonAnnotations:
+  example.com/owner: observability
+
+resourceMetadata:
+  gateway/deployment:
+    labels:
+      workload: proxy
+    annotations:
+      example.com/restarted-at: "2026-12-16"
+```
+
+Per-template values are merged over shared values and apply to every metadata
+block rendered by that template, including pod and PVC templates. Chart-managed
+selector labels remain fixed so Deployment and Service selectors continue to
+match. Existing pod, ingress, route, ServiceAccount, and Helm hook annotations
+are preserved and merged with these values.
+
 ## Capture and worker limits
 
 The gateway defaults to body-stripping mode and bounded request/response capture.
