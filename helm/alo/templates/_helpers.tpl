@@ -25,10 +25,44 @@ Fully qualified app name.
 Common labels.
 */}}
 {{- define "alo.labels" -}}
-helm.sh/chart: {{ include "alo.name" . }}-{{ .Chart.Version | replace "+" "_" }}
-app.kubernetes.io/managed-by: {{ .Release.Service }}
-app.kubernetes.io/part-of: alo
-app.kubernetes.io/version: {{ .Chart.AppVersion | quote }}
+{{- $labels := dict
+  "helm.sh/chart" (printf "%s-%s" (include "alo.name" .) (.Chart.Version | replace "+" "_"))
+  "app.kubernetes.io/managed-by" .Release.Service
+  "app.kubernetes.io/part-of" "alo"
+  "app.kubernetes.io/version" .Chart.AppVersion
+-}}
+{{- $templateKey := trimSuffix ".yaml" (trimPrefix (printf "%s/templates/" .Chart.Name) .Template.Name) -}}
+{{- $templateMetadata := index (.Values.resourceMetadata | default dict) $templateKey | default dict -}}
+{{- $customLabels := mergeOverwrite (dict)
+  (.Values.commonLabels | default dict)
+  (ternary (.Values.serviceMonitors.labels | default dict) (dict) (hasSuffix "/servicemonitor" $templateKey))
+  ($templateMetadata.labels | default dict)
+-}}
+{{- range $key, $value := $customLabels -}}
+{{- if not (has $key (list "app.kubernetes.io/name" "app.kubernetes.io/instance" "app.kubernetes.io/component")) -}}
+{{- $_ := set $labels $key $value -}}
+{{- end -}}
+{{- end -}}
+{{- toYaml $labels -}}
+{{- end }}
+
+{{/*
+Shared and per-template annotations, preserving chart-specific annotations.
+The key is the template path relative to templates/, without its extension.
+*/}}
+{{- define "alo.resourceAnnotations" -}}
+{{- $ctx := .ctx -}}
+{{- $templateKey := trimSuffix ".yaml" (trimPrefix (printf "%s/templates/" $ctx.Chart.Name) $ctx.Template.Name) -}}
+{{- $templateMetadata := index ($ctx.Values.resourceMetadata | default dict) $templateKey | default dict -}}
+{{- $annotations := mergeOverwrite (dict)
+  ($ctx.Values.commonAnnotations | default dict)
+  ($templateMetadata.annotations | default dict)
+  (.base | default dict)
+-}}
+{{- if $annotations -}}
+annotations:
+  {{- toYaml $annotations | nindent 2 }}
+{{- end -}}
 {{- end }}
 
 {{/*
@@ -43,7 +77,7 @@ app.kubernetes.io/component: {{ .component }}
 
 {{/*
 =============================================================================
-ClickHouse (analytics sink) — used by logstash, analyzer, grafana, ch-setup
+ClickHouse (analytics sink) — used by analyzer, grafana, ch-setup
 =============================================================================
 */}}
 
@@ -156,6 +190,29 @@ Required when the gateway is enabled.
 {{- required "gateway.elasticsearch.url is required (the upstream Elasticsearch the gateway proxies)" .Values.gateway.elasticsearch.url }}
 {{- end }}
 
+{{- define "alo.gatewayElasticsearchScheme" -}}
+{{- if hasPrefix "https://" (include "alo.gatewayElasticsearchUrl" .) }}https{{- else }}http{{- end }}
+{{- end }}
+
+{{- define "alo.gatewayElasticsearchHost" -}}
+{{- $url := include "alo.gatewayElasticsearchUrl" . }}
+{{- $noScheme := $url | trimPrefix "http://" | trimPrefix "https://" }}
+{{- (splitList "/" $noScheme | first) }}
+{{- end }}
+
+{{- define "alo.gatewayElasticsearchTlsName" -}}
+{{- if .Values.gateway.elasticsearch.tls.serverName }}
+{{- .Values.gateway.elasticsearch.tls.serverName }}
+{{- else }}
+{{- $host := include "alo.gatewayElasticsearchHost" . }}
+{{- if hasPrefix "[" $host }}
+{{- (splitList "]" $host | first) | trimPrefix "[" }}
+{{- else }}
+{{- (splitList ":" $host | first) }}
+{{- end }}
+{{- end }}
+{{- end }}
+
 {{- define "alo.gatewayEsAuthEnabled" -}}
 {{- if .Values.gateway.elasticsearch.auth.injectAuth }}true
 {{- else }}false
@@ -188,9 +245,33 @@ Required when the gateway is enabled.
 {{- end }}
 {{- end }}
 
+{{- define "alo.kafkaAuthSecretName" -}}
+{{- if .Values.kafka.auth.existingSecret }}
+{{- .Values.kafka.auth.existingSecret }}
+{{- else }}
+{{- printf "%s-kafka-auth" (include "alo.fullname" .) }}
+{{- end }}
+{{- end }}
+
+{{- define "alo.kafkaAuthEnabled" -}}
+{{- if .Values.kafka.auth.enabled }}true{{- else }}false{{- end }}
+{{- end }}
+
+{{- define "alo.kafkaCaSecretName" -}}
+{{- if .Values.kafka.tls.caCertSecret }}
+{{- .Values.kafka.tls.caCertSecret }}
+{{- else }}
+{{- printf "%s-kafka-ca" (include "alo.fullname" .) }}
+{{- end }}
+{{- end }}
+
+{{- define "alo.kafkaCaEnabled" -}}
+{{- if or .Values.kafka.tls.caCertSecret .Values.kafka.tls.caCert }}true{{- else }}false{{- end }}
+{{- end }}
+
 {{/*
 =============================================================================
-Grafana / Logstash URL helpers.
+Grafana URL helper.
 =============================================================================
 */}}
 
@@ -200,18 +281,6 @@ Grafana / Logstash URL helpers.
 {{- else }}
 {{- printf "http://%s-grafana:%d" (include "alo.fullname" .) (.Values.grafana.service.port | int) }}
 {{- end }}
-{{- end }}
-
-{{- define "alo.logstashUrl" -}}
-{{- if .Values.logstash.external.enabled }}
-{{- required "logstash.external.url is required when logstash.external.enabled=true" .Values.logstash.external.url }}
-{{- else }}
-{{- printf "http://%s-logstash.%s.svc.cluster.local:%d/" (include "alo.fullname" .) .Release.Namespace (.Values.logstash.service.httpPort | int) }}
-{{- end }}
-{{- end }}
-
-{{- define "alo.logstashMonitoringUrl" -}}
-{{- printf "http://%s-logstash:%d" (include "alo.fullname" .) (.Values.logstash.service.monitoringPort | int) }}
 {{- end }}
 
 {{- define "alo.imagePullSecrets" -}}
@@ -284,9 +353,6 @@ tls:
 {{- end }}
 
 {{- define "alo.routeAnnotations" -}}
-{{- $merged := merge (.local | default dict) (.global | default dict) -}}
-{{- if $merged }}
-annotations:
-  {{- toYaml $merged | nindent 2 }}
-{{- end }}
+{{- $merged := mergeOverwrite (dict) (.global | default dict) (.local | default dict) -}}
+{{- include "alo.resourceAnnotations" (dict "ctx" .ctx "base" $merged) -}}
 {{- end }}

@@ -6,6 +6,7 @@ metadata:
   labels:
     {{- include "alo.labels" . | nindent 4 }}
     {{- include "alo.selectorLabels" (dict "ctx" . "component" "grafana") | nindent 4 }}
+  {{- include "alo.resourceAnnotations" (dict "ctx" .) | nindent 2 }}
 spec:
   type: {{ .Values.grafana.service.type }}
   ports:

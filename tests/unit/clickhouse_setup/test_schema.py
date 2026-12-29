@@ -160,10 +160,11 @@ class TestSummaryAggregates:
         self.summary_ddl = by_label["alo_summary_local"]
         self.mv_ddl = by_label["alo_summary_mv"]
 
+    def test_order_by_uses_requested_summary_dimensions(self):
+        assert "ORDER BY (time_bucket, cluster_name, request_operation, request_target)" in self.summary_ddl
+
     def test_quantile_states_for_es_took_gateway_took_score(self):
-        for col in ("pct_es_took_ms_state",
-                    "pct_gateway_took_ms_state",
-                    "pct_score_state"):
+        for col in ("pct_es_took_ms_state", "pct_gateway_took_ms_state", "pct_score_state"):
             assert col in self.summary_ddl
             assert "AggregateFunction(quantiles(0.5, 0.95, 0.99)" in self.summary_ddl
 
@@ -205,10 +206,12 @@ class TestTtlAndSettingsOverrides:
         assert "INTERVAL 180 DAY DELETE" in by_label["alo_summary_local"]
 
     def test_raw_extra_settings_merged_with_index_granularity(self):
-        s = TableSettings(raw_extra_settings={
-            "storage_policy": "hot_warm_cold",
-            "merge_with_ttl_timeout": "86400",
-        })
+        s = TableSettings(
+            raw_extra_settings={
+                "storage_policy": "hot_warm_cold",
+                "merge_with_ttl_timeout": "86400",
+            }
+        )
         ddl = dict(all_ddl(s))["alo_raw_local"]
         assert "index_granularity = 8192" in ddl
         assert "storage_policy = hot_warm_cold" in ddl

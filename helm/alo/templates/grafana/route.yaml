@@ -6,7 +6,7 @@ metadata:
   labels:
     {{- include "alo.labels" . | nindent 4 }}
     {{- include "alo.selectorLabels" (dict "ctx" . "component" "grafana") | nindent 4 }}
-  {{- include "alo.routeAnnotations" (dict "global" .Values.route.annotations "local" .Values.route.grafana.annotations) | nindent 2 }}
+  {{- include "alo.routeAnnotations" (dict "ctx" . "global" .Values.route.annotations "local" .Values.route.grafana.annotations) | nindent 2 }}
 spec:
   {{- if .Values.route.grafana.host }}
   host: {{ .Values.route.grafana.host }}
