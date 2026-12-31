@@ -15,6 +15,11 @@
         "$ref": "#/$defs/resourceMetadata"
       }
     },
+    "revisionHistoryLimit": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Number of old ReplicaSets or ControllerRevisions to retain for rollback."
+    },
     "global": {
       "type": "object",
       "additionalProperties": true,
@@ -281,6 +286,13 @@
             },
             "materializedView": {
               "type": "boolean"
+            },
+            "replicated": {
+              "type": [
+                "boolean",
+                "null"
+              ],
+              "description": "Override replicated table engines; null follows clickhouse.cluster.enabled."
             }
           }
         },

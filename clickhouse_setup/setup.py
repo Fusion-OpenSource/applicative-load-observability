@@ -179,7 +179,9 @@ def _parse_kv_pairs(raw: str) -> dict[str, str]:
     return pairs
 
 
-def _settings_from_args(args: argparse.Namespace) -> TableSettings:
+def _settings_from_args(
+    args: argparse.Namespace, replicated: bool | None = None
+) -> TableSettings:
     return TableSettings(
         database=args.database,
         raw_retention_days=args.raw_retention_days,
@@ -187,6 +189,7 @@ def _settings_from_args(args: argparse.Namespace) -> TableSettings:
         cluster_enabled=bool(args.cluster),
         cluster_name=args.cluster or "alo_cluster",
         sharding_key=args.sharding_key,
+        replicated=replicated,
         raw_ttl_clause=args.raw_ttl,
         summary_ttl_clause=args.summary_ttl,
         raw_extra_settings=_parse_kv_pairs(args.raw_settings),
@@ -289,7 +292,7 @@ def main() -> None:
     args = _build_arg_parser(cfg_defaults, settings_defaults).parse_args()
 
     cfg = _config_from_args(args)
-    settings = _settings_from_args(args)
+    settings = _settings_from_args(args, settings_defaults.replicated)
 
     print(f"\n  ClickHouse: {cfg.url}")
     print(f"  Database:   {settings.database}")

@@ -90,6 +90,10 @@ spec:
             {{- end }}
             - name: CLICKHOUSE_INSECURE
               value: {{ include "alo.clickhouseInsecure" . | quote }}
+            {{- if ne .Values.clickhouse.setup.replicated nil }}
+            - name: CLICKHOUSE_REPLICATED
+              value: {{ .Values.clickhouse.setup.replicated | quote }}
+            {{- end }}
             - name: CLICKHOUSE_KAFKA_BROKERS
               value: {{ .Values.kafka.brokers | quote }}
             - name: CLICKHOUSE_KAFKA_RESULTS_TOPIC

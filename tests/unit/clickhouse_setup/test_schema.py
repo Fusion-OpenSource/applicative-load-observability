@@ -126,6 +126,12 @@ class TestClusterMode:
         ddl = self.by_label["alo_summary_local"]
         assert "ENGINE = ReplicatedAggregatingMergeTree(" in ddl
 
+    def test_replication_can_be_disabled_independently(self):
+        by_label = dict(all_ddl(TableSettings(cluster_enabled=True, replicated=False)))
+        assert "ENGINE = MergeTree" in by_label["alo_raw_local"]
+        assert "ENGINE = AggregatingMergeTree" in by_label["alo_summary_local"]
+        assert "ON CLUSTER 'alo_cluster'" in by_label["alo_raw_local"]
+
     def test_distributed_summary_table(self):
         ddl = self.by_label["alo_summary"]
         assert "Distributed('alo_cluster', 'alo', 'alo_summary_local'" in ddl
@@ -152,6 +158,20 @@ class TestRetentionOverrides:
         by_label = dict(all_ddl(s))
         assert "INTERVAL 7 DAY DELETE" in by_label["alo_raw_local"]
         assert "INTERVAL 365 DAY DELETE" in by_label["alo_summary_local"]
+
+
+class TestReplicationEnvironment:
+    def test_clickhouse_replicated_overrides_cluster_default(self, monkeypatch):
+        monkeypatch.setenv("CLICKHOUSE_REPLICATED", "false")
+        by_label = dict(all_ddl(TableSettings(cluster_enabled=True)))
+        assert "ENGINE = MergeTree" in by_label["alo_raw_local"]
+        assert "ENGINE = AggregatingMergeTree" in by_label["alo_summary_local"]
+
+    def test_clickhouse_replicated_enables_replicated_engine_without_cluster(self, monkeypatch):
+        monkeypatch.setenv("CLICKHOUSE_REPLICATED", "true")
+        by_label = dict(all_ddl(TableSettings()))
+        assert "ENGINE = ReplicatedMergeTree(" in by_label["alo_raw_local"]
+        assert "ENGINE = ReplicatedAggregatingMergeTree(" in by_label["alo_summary_local"]
 
 
 class TestSummaryAggregates:

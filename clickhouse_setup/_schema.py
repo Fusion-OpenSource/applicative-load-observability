@@ -34,6 +34,13 @@ from collections.abc import Iterable
 from dataclasses import dataclass, field
 
 
+def _env_optional_bool(name: str) -> bool | None:
+    value = os.getenv(name)
+    if value is None or not value.strip():
+        return None
+    return value.lower() in ("1", "true", "yes")
+
+
 @dataclass
 class TableSettings:
     """User-tunable retention and topology knobs."""
@@ -47,6 +54,9 @@ class TableSettings:
     cluster_enabled: bool = False
     cluster_name: str = "alo_cluster"
     sharding_key: str = "cityHash64(cluster_name, request_operation)"
+    replicated: bool | None = field(
+        default_factory=lambda: _env_optional_bool("CLICKHOUSE_REPLICATED")
+    )
 
     # Full TTL expression overrides. Empty => fall back to
     # ``INTERVAL {retention_days} DAY DELETE``. Accept any clause CH parses,
@@ -65,6 +75,10 @@ class TableSettings:
     # so a cluster sending only unparsed traffic still shows up in the
     # summary table / dashboard variables instead of silently disappearing.
     summary_include_unknown_operation: bool = True
+
+    @property
+    def use_replicated_engine(self) -> bool:
+        return self.cluster_enabled if self.replicated is None else self.replicated
 
 
 # ── Column inventory ───────────────────────────────────────────────────────
@@ -384,7 +398,7 @@ def summary_mv_ddl(s: TableSettings) -> str:
 
 
 def _raw_engine(s: TableSettings, table: str) -> str:
-    if not s.cluster_enabled:
+    if not s.use_replicated_engine:
         return "MergeTree"
     path = f"'/clickhouse/tables/{{shard}}/{table}'"
     return f"ReplicatedMergeTree({path}, '{{replica}}')"
@@ -395,7 +409,7 @@ def _dead_letter_engine(s: TableSettings, table: str) -> str:
 
 
 def _summary_engine(s: TableSettings, table: str) -> str:
-    if not s.cluster_enabled:
+    if not s.use_replicated_engine:
         return "AggregatingMergeTree"
     path = f"'/clickhouse/tables/{{shard}}/{table}'"
     return f"ReplicatedAggregatingMergeTree({path}, '{{replica}}')"

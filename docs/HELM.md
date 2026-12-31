@@ -35,6 +35,9 @@ contain `ca.crt`. Alternatively, provide `auth.username` and `auth.password`
 or inline `tls.caCert` values. Inline credentials are stored in the Helm release
 values; use pre-created secrets for production.
 
+Set `revisionHistoryLimit` to control how many old ReplicaSets and
+ControllerRevisions the chart retains for rollbacks (default `10`).
+
 ```bash
 helm upgrade --install alo ./helm/alo \
   --namespace alo --create-namespace \
@@ -108,6 +111,12 @@ settings through a global config fragment and environment variables. If using
 `clickhouse.external.enabled=true`, configure Kafka authentication and TLS in
 that ClickHouse server as well; Helm can configure the setup job and analyzer
 but cannot modify an external server's Kafka-engine client settings.
+
+The setup job uses replicated MergeTree engines when cluster mode is enabled.
+Set `clickhouse.setup.replicated` to `true` or `false` to override this
+behavior; `null` (the default) follows `clickhouse.cluster.enabled`. Outside
+Helm, the equivalent `CLICKHOUSE_REPLICATED` environment variable accepts
+`true` or `false` and defaults to the cluster setting when unset.
 
 To use an external ClickHouse instance:
 

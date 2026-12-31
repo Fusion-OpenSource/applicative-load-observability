@@ -9,6 +9,7 @@ metadata:
   {{- include "alo.resourceAnnotations" (dict "ctx" .) | nindent 2 }}
 spec:
   replicas: {{ .Values.grafana.replicas }}
+  revisionHistoryLimit: {{ .Values.revisionHistoryLimit }}
   selector:
     matchLabels:
       {{- include "alo.selectorLabels" (dict "ctx" . "component" "grafana") | nindent 6 }}
