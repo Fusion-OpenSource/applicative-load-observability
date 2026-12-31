@@ -332,7 +332,7 @@ def _analyzer_section(y):
             [
                 (
                     (
-                        f'sum(rate({AN_EVENTS_PROCESSED}'
+                        f"sum(rate({AN_EVENTS_PROCESSED}"
                         f'{{cluster="$cluster", kind="dead_letter"}}{_RATE}))'
                     ),
                     "dead letters/s",

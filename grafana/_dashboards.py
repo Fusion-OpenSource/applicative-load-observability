@@ -40,11 +40,11 @@ with open(_CHEAT_SHEET_PATH, encoding="utf-8") as _f:
     CHEAT_SHEET = _f.read()
 
 _CHEAT_SHEET_HE_PATH = os.path.join(SCRIPT_DIR, "cheat_sheet_he.html")
-CHEAT_SHEET_HE: str = (
-    open(_CHEAT_SHEET_HE_PATH, encoding="utf-8").read()
-    if os.path.exists(_CHEAT_SHEET_HE_PATH)
-    else CHEAT_SHEET
-)
+if os.path.exists(_CHEAT_SHEET_HE_PATH):
+    with open(_CHEAT_SHEET_HE_PATH, encoding="utf-8") as _f:
+        CHEAT_SHEET_HE: str = _f.read()
+else:
+    CHEAT_SHEET_HE = CHEAT_SHEET
 
 
 PANEL_DESCRIPTIONS = {

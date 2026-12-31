@@ -10,6 +10,7 @@ metadata:
 spec:
   serviceName: {{ include "alo.fullname" . }}-clickhouse
   replicas: {{ .Values.clickhouse.replicas }}
+  revisionHistoryLimit: {{ .Values.revisionHistoryLimit }}
   selector:
     matchLabels:
       {{- include "alo.selectorLabels" (dict "ctx" . "component" "clickhouse") | nindent 6 }}

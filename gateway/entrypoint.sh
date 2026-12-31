@@ -25,11 +25,12 @@ export DNS_RESOLVER ELASTICSEARCH_HOST ELASTICSEARCH_SCHEME ELASTICSEARCH_TLS_NA
   CLUSTER_NAME CLIENT_BODY_BUFFER_SIZE ERROR_LOG_LEVEL PROXY_READ_TIMEOUT \
   PROXY_CONNECT_TIMEOUT ALO_STRIP_THREADS ALO_STRIP_MAX_QUEUE ALO_SPOOL_DIR ALO_KAFKA_CA_CERT
 
+mkdir -p /tmp/nginx/client_body /tmp/nginx/proxy /tmp/nginx/fastcgi /tmp/nginx/uwsgi /tmp/nginx/scgi "$ALO_SPOOL_DIR"
+
 envsubst '${DNS_RESOLVER} ${ELASTICSEARCH_HOST} ${ELASTICSEARCH_SCHEME} ${ELASTICSEARCH_TLS_NAME} ${ELASTICSEARCH_CA_CERT} ${ELASTICSEARCH_TLS_VERIFY} ${GATEWAY_PORT} ${WORKER_PROCESSES} ${WORKER_CONNECTIONS} ${CLUSTER_NAME} ${CLIENT_BODY_BUFFER_SIZE} ${ERROR_LOG_LEVEL} ${PROXY_READ_TIMEOUT} ${PROXY_CONNECT_TIMEOUT} ${ALO_STRIP_THREADS} ${ALO_STRIP_MAX_QUEUE} ${ALO_KAFKA_CA_CERT}' \
   < /etc/nginx/nginx.conf.template \
-  > /usr/local/openresty/nginx/conf/nginx.conf
+  > /tmp/nginx.conf
 
-mkdir -p /tmp/nginx/client_body "$ALO_SPOOL_DIR"
 if [ "$(id -u)" -eq 0 ]; then
   chown nobody:nobody "$ALO_SPOOL_DIR"
   chmod 0700 "$ALO_SPOOL_DIR"
@@ -39,4 +40,4 @@ if [ ! -w "$ALO_SPOOL_DIR" ]; then
   exit 1
 fi
 
-exec /usr/local/openresty/bin/openresty -g 'daemon off;'
+exec /usr/local/openresty/bin/openresty -c /tmp/nginx.conf -g 'daemon off;'

@@ -18,6 +18,9 @@ dev = [
     "pre-commit>=4.0",
 ]
 
+[tool.setuptools.packages.find]
+include = ["analyzer*", "clickhouse_setup*", "grafana*", "tools*"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests/unit"]
 addopts = "-vv --tb=short"
