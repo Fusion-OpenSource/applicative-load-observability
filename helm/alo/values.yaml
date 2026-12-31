@@ -127,7 +127,7 @@ clickhouse:
     enabled: true
     image:
       repository: oracle1012/applicative-load-observability
-      tag: ch-setup-3.0.0
+      tag: ch-setup-3.1.0
       pullPolicy: IfNotPresent
     database: true
     rawTable: true
@@ -168,7 +168,7 @@ analyzer:
   enabled: true
   image:
     repository: oracle1012/applicative-load-observability
-    tag: analyzer-3.0.0
+    tag: analyzer-3.1.0
     pullPolicy: IfNotPresent
   replicas: 2
   port: 8000
@@ -225,7 +225,7 @@ gateway:
   dnsResolver: ""
   image:
     repository: oracle1012/applicative-load-observability
-    tag: gateway-3.0.0
+    tag: gateway-3.1.0
     pullPolicy: IfNotPresent
   replicas: 2
   port: 9200
@@ -325,7 +325,7 @@ grafana:
     enabled: true
     image:
       repository: oracle1012/applicative-load-observability
-      tag: grafana-setup-3.0.0
+      tag: grafana-setup-3.1.0
       pullPolicy: IfNotPresent
     # Create/update the ClickHouse datasource via the Grafana API.
     datasource: true

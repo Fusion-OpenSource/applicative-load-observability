@@ -4,6 +4,18 @@
 
 ---
 
+## 3.1.0
+
+### Features
+- Add `CLICKHOUSE_REPLICATED` to override whether ClickHouse tables use replicated engines; when unset, this follows cluster mode.
+- Add a shared Helm `revisionHistoryLimit` setting (default `10`) for workload rollbacks.
+
+### Fixes
+- Make the gateway NGINX configuration writable for OpenShift deployments.
+- Configure setuptools to package only the project's Python packages, restoring CI dependency installation.
+
+---
+
 ## 3.0.0
 
 ### Breaking Changes
