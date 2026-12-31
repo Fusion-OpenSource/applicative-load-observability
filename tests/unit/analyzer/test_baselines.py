@@ -27,7 +27,7 @@ def _reset_baselines_state():
     """Guarantee cache state is restored even if a test raises."""
     yield
     _baselines._cache.update(_baselines._STATIC)
-    _baselines._cache_ts = 0.0
+    _baselines._cache_ts = None
 
 
 class TestCacheTTL:
@@ -46,10 +46,19 @@ class TestCacheTTL:
             _baselines.get_baselines()
             _baselines._fetch_p50.assert_called_once()
 
+    def test_refreshes_on_first_call_when_process_uptime_is_below_ttl(self):
+        with (
+            patch.object(_baselines.time, "monotonic", return_value=1.0),
+            patch.object(_baselines, "_CH_URL", "http://fake:8123"),
+            patch.object(_baselines, "_fetch_p50", return_value={}) as mock,
+        ):
+            _baselines.get_baselines()
+            mock.assert_called_once()
+
 
 class TestDynamicRefresh:
     def _force_stale(self):
-        _baselines._cache_ts = 0.0
+        _baselines._cache_ts = None
 
     def test_dynamic_values_override_static(self):
         self._force_stale()

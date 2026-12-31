@@ -44,7 +44,7 @@ _STATIC: dict[str, float] = {
 _DYNAMIC_KEYS = ("took_ms", "shards_total")
 
 _cache: dict[str, float] = dict(_STATIC)
-_cache_ts: float = 0.0
+_cache_ts: float | None = None
 
 
 def _build_ssl_context() -> ssl.SSLContext | None:
@@ -116,7 +116,7 @@ def _refresh() -> None:
     global _cache_ts
 
     now = time.monotonic()
-    if now - _cache_ts < _CACHE_TTL:
+    if _cache_ts is not None and now - _cache_ts < _CACHE_TTL:
         return
 
     if _CH_URL:
