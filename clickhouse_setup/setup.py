@@ -179,9 +179,7 @@ def _parse_kv_pairs(raw: str) -> dict[str, str]:
     return pairs
 
 
-def _settings_from_args(
-    args: argparse.Namespace, replicated: bool | None = None
-) -> TableSettings:
+def _settings_from_args(args: argparse.Namespace, replicated: bool | None = None) -> TableSettings:
     return TableSettings(
         database=args.database,
         raw_retention_days=args.raw_retention_days,

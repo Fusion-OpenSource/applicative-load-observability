@@ -21,7 +21,7 @@ class TestSingleNodeMode:
             "alo_summary_local",
             "alo_summary_mv",
         ]
-        assert all(l.startswith("alter_alo_raw_") for l in labels[5:])
+        assert all(label.startswith("alter_alo_raw_") for label in labels[5:])
 
     def test_raw_uses_plain_mergetree(self):
         ddl = self.by_label["alo_raw_local"]
@@ -105,7 +105,7 @@ class TestClusterMode:
             "alo_summary",
             "alo_summary_mv",
         ]
-        assert all(l.startswith("alter_alo_raw_") for l in labels[8:])
+        assert all(label.startswith("alter_alo_raw_") for label in labels[8:])
 
     def test_local_raw_uses_replicated_mergetree(self):
         ddl = self.by_label["alo_raw_local"]
@@ -181,7 +181,10 @@ class TestSummaryAggregates:
         self.mv_ddl = by_label["alo_summary_mv"]
 
     def test_order_by_uses_requested_summary_dimensions(self):
-        assert "ORDER BY (time_bucket, cluster_name, request_operation, request_target)" in self.summary_ddl
+        assert (
+            "ORDER BY (time_bucket, cluster_name, request_operation, request_target)"
+            in self.summary_ddl
+        )
 
     def test_quantile_states_for_es_took_gateway_took_score(self):
         for col in ("pct_es_took_ms_state", "pct_gateway_took_ms_state", "pct_score_state"):

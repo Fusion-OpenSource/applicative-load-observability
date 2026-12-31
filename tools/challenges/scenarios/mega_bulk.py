@@ -19,7 +19,7 @@ DESCRIPTION = "Challenge: Oversized Bulk — find the service sending mega-batch
 HINT = "One service sends very large payloads infrequently."
 CULPRIT_EXPLANATION = (
     "The culprit sent bulk requests with 500-2000 documents each.\n"
-    "  Each request is expensive: bulk stress 0.55×(docs/500) = 0.55-2.2\n"
+    "  Each request is expensive: bulk stress 0.55\u00d7(docs/500) = 0.55-2.2\n"
     "  from docs_affected alone, plus high took_ms.  Few requests,\n"
     "  but each one dominated the cluster."
 )

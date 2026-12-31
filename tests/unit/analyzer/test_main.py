@@ -31,13 +31,15 @@ class TestAnalyzerMain(unittest.TestCase):
             )
 
     def test_kafka_sasl_config_requires_both_credentials(self) -> None:
-        with patch.dict(
-            "os.environ",
-            {"KAFKA_SECURITY_PROTOCOL": "SASL_PLAINTEXT", "KAFKA_SASL_USERNAME": "alo-test"},
-            clear=True,
+        with (
+            patch.dict(
+                "os.environ",
+                {"KAFKA_SECURITY_PROTOCOL": "SASL_PLAINTEXT", "KAFKA_SASL_USERNAME": "alo-test"},
+                clear=True,
+            ),
+            self.assertRaisesRegex(ValueError, "Both KAFKA_SASL_USERNAME"),
         ):
-            with self.assertRaisesRegex(ValueError, "Both KAFKA_SASL_USERNAME"):
-                _kafka_client_config()
+            _kafka_client_config()
 
     def test_health_endpoint(self) -> None:
         server = HTTPServer(("127.0.0.1", 0), _HealthHandler)

@@ -10,9 +10,9 @@ import random
 import select
 import sys
 import threading
+import time
 from collections.abc import Callable
 from typing import Any
-import time
 
 from tools.common import Stats, http_request, ndjson, rand_doc, rand_str
 

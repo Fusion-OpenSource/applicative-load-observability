@@ -15,7 +15,7 @@ DESCRIPTION = "Challenge: Over-Fetching — find the service skipping pagination
 HINT = "One service never implemented pagination."
 CULPRIT_EXPLANATION = (
     "The culprit requested size 2000-5000 per query.\n"
-    "  The size term alone contributes 0.10 × (size/100) to stress,\n"
+    "  The size term alone contributes 0.10 \u00d7 (size/100) to stress,\n"
     "  plus high took_ms from fetching/serializing thousands of documents."
 )
 MISS_EXPLANATION = "Look for services with abnormally high request.size and response.size_bytes."
