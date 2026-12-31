@@ -33,7 +33,7 @@ services:
     build:
       context: .
       dockerfile: clickhouse_setup/Dockerfile
-    image: oracle1012/applicative-load-observability:ch-setup-3.0.0
+    image: oracle1012/applicative-load-observability:ch-setup-3.1.0
     command: ["python", "-m", "clickhouse_setup.setup"]
     environment:
       - CLICKHOUSE_URL=${CLICKHOUSE_URL:-http://clickhouse:8123}
@@ -153,7 +153,7 @@ services:
     build:
       context: .
       dockerfile: analyzer/Dockerfile
-    image: oracle1012/applicative-load-observability:analyzer-3.0.0
+    image: oracle1012/applicative-load-observability:analyzer-3.1.0
     environment:
       - KAFKA_BROKERS=${KAFKA_BROKERS:-${ALO_KAFKA_BROKERS:-kafka:9092}}
       - KAFKA_SECURITY_PROTOCOL=${KAFKA_SECURITY_PROTOCOL:-${ALO_KAFKA_SECURITY_PROTOCOL:-PLAINTEXT}}
@@ -228,7 +228,7 @@ services:
     build:
       context: gateway
       dockerfile: Dockerfile
-    image: oracle1012/applicative-load-observability:gateway-3.0.0
+    image: oracle1012/applicative-load-observability:gateway-3.1.0
     volumes:
       - ./gateway/nginx.conf.template:/etc/nginx/nginx.conf.template:ro
     ports:
